@@ -372,6 +372,20 @@ body {
   width: 14px;
   height: 14px;
 }
+.hdr .icon-btn {
+  width: 26px;
+  height: 26px;
+}
+.hdr .icon-btn svg {
+  width: 12px;
+  height: 12px;
+}
+.hdr .menu-pill {
+  height: 26px;
+  padding: 0 12px;
+  gap: 6px;
+  font-size: 13px;
+}
 .text-link {
   display: inline-flex;
   align-items: center;
@@ -723,6 +737,16 @@ html[data-phase="opening"] .wipe .window-hole {
   inset: 0;
   background: rgba(0, 0, 0, 0.25);
 }
+.expander.is-landing::after {
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+}
+/* A hero the menu preview landed on is already in place: skip its reveal. */
+.mask[data-landed] > .mask-in,
+.mask[data-landed] > .mask-in > * {
+  transform: none !important;
+  transition: none !important;
+}
 
 /* ─── Stage ─────────────────────────────────────────────────────────────── */
 
@@ -855,31 +879,56 @@ html[data-menu-closing] .menu {
   overflow: hidden;
   font-family: var(--font-serif);
   font-weight: 300;
-  font-size: clamp(40px, 4.6vw, 72px);
-  line-height: 1.08;
+  font-size: clamp(26px, 2.4vw, 36px);
+  line-height: 1.2;
   letter-spacing: -0.02em;
   color: var(--text-bold);
 }
 .menu-link > span {
   display: inline-block;
-  opacity: 0.3;
+  opacity: 1;
   transform: translateY(105%);
+  position: relative;
   transition: transform 0.6s var(--ease-out), opacity 0.4s;
-  border-bottom: 1px solid transparent;
+}
+/* Underline draws in from the left and leaves to the right. Menu.tsx holds
+   the exit until the line has fully drawn, so fast sweeps still read. */
+.menu-ul {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.04em;
+  height: 1px;
+  background: currentColor;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.menu-link[data-ul="in"] .menu-ul {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+.menu-link[data-ul="out"] .menu-ul {
+  transform: scaleX(0);
+  transform-origin: right center;
 }
 html[data-menu] .menu-link > span {
   transform: none;
   transition-delay: calc(0.35s + var(--i) * 0.06s), 0s;
 }
-.menu-link:hover > span,
-.menu-link[aria-current="page"] > span {
+/* All links read solid; hovering one greys out the rest. */
+.menu-links:hover .menu-link > span {
+  opacity: 0.3;
+}
+.menu-links .menu-link:hover > span {
   opacity: 1;
-  border-bottom-color: currentColor;
 }
 .menu-pills {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   max-width: 30vw;
   opacity: 0;
   transition: opacity 0.6s var(--ease-out);
@@ -888,6 +937,89 @@ html[data-menu] .menu-pills,
 html[data-menu] .menu-cards {
   opacity: 1;
   transition-delay: 0.6s;
+}
+/* Liquid silver: on hover the grey deepens a touch and a slow grayscale
+   sheen drifts under the label, like mercury moving beneath glass. */
+.menu-pills .pill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: background-color 0.5s var(--ease-out), border-color 0.2s;
+}
+.menu-pills .pill,
+.menu-pills .pill:hover,
+.menu-pills .pill.is-active {
+  border-color: transparent;
+}
+.menu-pills .pill:hover {
+  background: rgba(150, 150, 150, 0.3);
+}
+.note-card:hover {
+  background: rgba(150, 150, 150, 0.3);
+}
+.hdr .menu-pill,
+.hdr .icon-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: background-color 0.5s var(--ease-out);
+}
+.hdr .menu-pill,
+.hdr .menu-pill:hover,
+.hdr .icon-btn,
+.hdr .icon-btn:hover {
+  border-color: transparent;
+}
+.hdr .menu-pill:hover,
+.hdr .icon-btn:hover {
+  background: rgba(150, 150, 150, 0.3);
+}
+.menu-pills .pill::before,
+.note-card::before,
+.hdr .menu-pill::before,
+.hdr .icon-btn::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(40% 60% at 30% 40%, rgba(255, 255, 255, 0.55), transparent 70%),
+    radial-gradient(35% 55% at 70% 60%, rgba(120, 120, 120, 0.22), transparent 70%),
+    linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.45) 45%, rgba(210, 210, 210, 0.15) 52%, rgba(255, 255, 255, 0.4) 58%, transparent 72%);
+  background-size: 160% 160%, 180% 180%, 260% 100%;
+  background-position: 0% 50%, 100% 50%, 120% 0;
+  filter: blur(6px) grayscale(1);
+  transition: opacity 0.8s var(--ease-out);
+}
+.menu-pills .pill:hover::before,
+.note-card:hover::before,
+.hdr .menu-pill:hover::before,
+.hdr .icon-btn:hover::before {
+  opacity: 1;
+  animation: liquid-silver 5.5s ease-in-out infinite alternate;
+}
+@keyframes liquid-silver {
+  0% {
+    background-position: 0% 40%, 100% 60%, 120% 0;
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    background-position: 60% 70%, 30% 30%, 40% 0;
+  }
+  100% {
+    background-position: 100% 30%, 0% 70%, -40% 0;
+    transform: rotate(4deg) scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-pills .pill:hover::before,
+  .note-card:hover::before,
+  .hdr .menu-pill:hover::before,
+  .hdr .icon-btn:hover::before {
+    animation: none;
+  }
 }
 .menu-card-hit {
   cursor: pointer;
@@ -904,29 +1036,29 @@ html[data-menu] .menu-cards {
 .menu-cards {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  width: min(100%, 340px);
+  gap: 4px;
+  width: min(100%, 240px);
   opacity: 0;
   transition: opacity 0.6s var(--ease-out);
 }
 .note-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: 1fr 56px;
-  gap: 12px;
+  grid-template-columns: 1fr 44px;
+  gap: 10px;
   align-items: center;
-  padding: 14px;
-  border-radius: var(--radius-lg);
-  background: var(--bg-subtle);
-  transition: background-color 0.4s;
-}
-.note-card:hover {
-  background: color-mix(in oklab, var(--bg-subtle) 80%, var(--text-bold));
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: rgba(185, 185, 185, 0.2);
+  transition: background-color 0.5s var(--ease-out);
 }
 .note-card .thumb {
   position: relative;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius);
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
   overflow: hidden;
   background: var(--border-subtle);
 }
@@ -940,7 +1072,7 @@ html[data-menu] .menu-cards {
   bottom: 80px;
   left: 35vw;
   width: 30vw;
-  border-radius: var(--radius-lg);
+  border-radius: 8px;
   overflow: hidden;
   pointer-events: none;
   visibility: hidden;
@@ -948,14 +1080,19 @@ html[data-menu] .menu-cards {
 html[data-menu] .menu-preview {
   visibility: visible;
 }
+/* The incoming item fades in on top while the outgoing one stays solid
+   underneath until the fade is done, so nothing behind shows through. */
 .menu-preview > div {
   position: absolute;
   inset: 0;
-  transform: translateY(101%);
-  transition: transform 0.8s var(--ease-inout-soft);
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0s linear 0.6s;
 }
 .menu-preview > div.is-on {
-  transform: none;
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.6s var(--ease-out);
 }
 .menu-preview img {
   object-fit: cover;
@@ -1084,11 +1221,11 @@ html[data-menu] .menu-preview {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 0.3s var(--ease-out);
+  transition: opacity 0.35s var(--ease-out);
 }
 .home-bg.is-on {
   opacity: 1;
-  transition: opacity 0.8s var(--ease-out);
+  transition: opacity 0.7s var(--ease-out) 0.3s;
 }
 .home-bg img,
 .home-bg .ph {
@@ -1112,8 +1249,14 @@ html[data-menu] .menu-preview {
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  align-items: stretch;
+  width: max-content;
+}
+/* Each pill sits in a full-width row with no gaps between rows, so the
+   pointer is always over one venture while it moves down the list. */
+.home-pill-row {
+  display: block;
+  padding: 3px 0;
 }
 .home-head {
   position: absolute;
@@ -1143,59 +1286,97 @@ html[data-menu] .menu-preview {
   opacity: 0;
   pointer-events: none;
 }
-.home-label {
+/* Venture layouts on the home page. Every piece drifts ~20px into place and
+   leaves the same way; the inset picture opens along one edge.
+   1: picture bottom right, opens upward; name centre left; summary top.
+   2: picture top right, opens leftward; name bottom; summary bottom right.
+   3: picture bottom left, opens rightward; name right; summary top. */
+.hv > * {
   position: absolute;
   z-index: 2;
-  left: calc(var(--g) + (100% - var(--g) * 2 + var(--g)) / 12 * 4);
-  top: calc(62% - 34px);
-  font-size: 14px;
+  margin: 0;
   color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s linear, transform 0.25s linear, clip-path 0.18s linear;
 }
-.home-blurb {
-  position: absolute;
-  z-index: 2;
-  right: var(--g);
-  bottom: 9%;
-  width: min(300px, 26vw);
+.hv.hv.is-on > * {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.7s var(--ease-out) 0.2s, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.2s, clip-path 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s;
+}
+.hv-cat {
   font-size: 15px;
   line-height: 1.4;
-  color: #fff;
-  margin: 0;
+  max-width: 300px;
+  list-style: none;
+  padding: 0;
 }
-.home-thumb {
-  position: absolute;
-  z-index: 2;
-  right: var(--g);
-  top: 96px;
-  width: clamp(240px, 27vw, 420px);
-  aspect-ratio: 16 / 10;
-  border-radius: var(--radius-lg);
+.hv-cat li { display: block; white-space: nowrap; }
+.hv-sub {
+  width: min(300px, 26vw);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.hv-name {
+  white-space: nowrap;
+}
+.hv-2 .hv-name {
+  white-space: normal;
+  max-width: calc(100vw - 35.5vw - var(--g));
+  top: auto;
+  bottom: 16%;
+  line-height: 0.95;
+}
+.hv-img {
   overflow: hidden;
-  background: var(--bg-subtle);
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 0.3s var(--ease-out);
+  border-radius: 6px;
+  background: #111;
+  opacity: 1 !important;
 }
-.home-thumb[data-dir="1"] { clip-path: inset(0 100% 0 0); }
-.home-thumb[data-dir="2"] { clip-path: inset(100% 0 0 0); }
-.home-thumb[data-dir="3"] { clip-path: inset(0 0 0 100%); }
-.home-thumb.is-on {
-  clip-path: inset(0 0 0 0);
-  transition: clip-path 0.8s var(--ease-inout-soft);
-}
-.home-thumb > div {
+.hv-img img,
+.hv-img video,
+.hv-img .ph {
   position: absolute;
   inset: 0;
-  transform: translateY(40px) scale(1.1);
-  transition: transform 0.8s var(--ease-out);
-}
-.home-thumb.is-on > div {
-  transform: none;
-}
-.home-thumb img,
-.home-thumb .ph {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.hv.hv.is-on .hv-img {
+  clip-path: inset(0 0 0 0);
+}
+
+/* 1 */
+.hv-1 .hv-sub { left: 42.5%; top: 20%; transform: translateX(-20px); }
+.hv-1 .hv-name { left: 19%; top: 53%; transform: translateX(20px); }
+.hv-1 .hv-cat { left: 59%; top: 69%; max-width: calc(100vw - 59vw - 25vw - var(--g) - 32px); transform: translateY(-20px); }
+.hv-1 .hv-img { right: var(--g); bottom: 3%; width: 25vw; height: 55%; clip-path: inset(100% 0 0 0); }
+
+/* 2 */
+.hv-2 .hv-cat { left: 29%; top: 19%; max-width: calc(52vw - 29vw - 32px); transform: translateY(-20px); }
+.hv-2 .hv-img { left: 52%; top: 13%; width: 40vw; height: 40%; clip-path: inset(0 0 0 100%); }
+.hv-2 .hv-name { left: 35.5%; top: 70%; transform: translateX(-20px); }
+.hv-2 .hv-sub { width: min(260px, 20vw); }
+.hv-2 .hv-sub { right: var(--g); bottom: 6%; transform: translateY(20px); }
+
+/* 3 */
+.hv-3 .hv-sub { left: 34.5%; top: 20%; transform: translateX(20px); }
+.hv-3 .hv-img { left: 17%; bottom: 8%; width: 31vw; height: 50%; clip-path: inset(0 100% 0 0); }
+.hv-3 .hv-name { left: 68%; top: 54%; transform: translateX(20px); }
+.hv-3 .hv-cat { left: 59.5%; bottom: 5%; transform: translateY(20px); }
+
+/* Ventures dip through black rather than crossfading directly. */
+.home-dip {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+}
+.home-dip.is-on {
+  opacity: 1;
+  transition: opacity 0.35s var(--ease-out);
 }
 .home-all {
   position: absolute;
@@ -1231,9 +1412,7 @@ html:not([data-loaded]) .home-enter {
     padding-left: 0;
   }
   .home-desc,
-  .home-thumb,
-  .home-blurb,
-  .home-label,
+  .hv,
   .home-all ul {
     display: none;
   }

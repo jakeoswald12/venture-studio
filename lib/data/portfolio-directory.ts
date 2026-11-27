@@ -89,6 +89,8 @@ export interface PortfolioCompany {
   delivered?: string
   /** Case study hero: a still or a muted looping video. Falls back to `tile`. */
   hero?: string
+  /** Home page inset card beside the venture name: a second still or loop. */
+  inset?: string
   disciplines?: string[]
   /**
    * The tile artwork on /portfolio — a still, a looping GIF, or a muted
@@ -226,7 +228,7 @@ const ALL_COMPANIES: PortfolioCompany[] = [
   // Studio joint ventures (added for the West Ventures site).
   {
     slug: 'unify',
-    hero: "/images/case-studies/unify/meadow.jpg",
+    inset: "/images/case-studies/unify/lake.jpg",
     delivered: "Product, website, product video",
     disciplines: ["Agentic engineering", "Branding", "Marketing"],
     showcase: [
@@ -262,7 +264,7 @@ const ALL_COMPANIES: PortfolioCompany[] = [
         "ratio": "16/9"
       }
     ],
-    tile: "/images/case-studies/unify/site.jpg",
+    tile: "/images/case-studies/unify/meadow.jpg",
     name: 'Unify',
     descriptor: "Software for nonprofits and churches",
     url: 'https://unify-production.vercel.app/',
@@ -289,7 +291,7 @@ const ALL_COMPANIES: PortfolioCompany[] = [
   },
   {
     slug: 'waterside-by-ulteum',
-    hero: "/images/case-studies/waterside-by-ulteum/cover.jpg",
+    inset: "/images/case-studies/waterside-by-ulteum/dock.jpg",
     delivered: "Private investor site and deck",
     disciplines: ["AI readability", "Boutique marketing", "Agentic engineering"],
     showcase: [
@@ -581,7 +583,7 @@ const ALL_COMPANIES: PortfolioCompany[] = [
   },
   {
     slug: 'venture-forge',
-    hero: "/images/case-studies/venture-forge/sparks.jpg",
+    inset: "/images/case-studies/venture-forge/sparks.jpg",
     delivered: "Event film, social channels, website",
     disciplines: ["Marketing", "Agentic engineering"],
     showcase: [
@@ -889,10 +891,16 @@ const ALL_COMPANIES: PortfolioCompany[] = [
   },
   {
     slug: 'the-care-app',
-    hero: "/images/case-studies/the-care-app/loop.mp4",
+    inset: "/images/case-studies/the-care-app/screens.jpg",
     delivered: "Marketing systems, creator program, church outreach",
     disciplines: ["Marketing", "Agentic engineering", "Sales"],
     showcase: [
+      {
+        "kind": "image",
+        "src": "/images/case-studies/the-care-app/loop.mp4",
+        "alt": "Wellness app",
+        "ratio": "16/9"
+      },
       {
         "kind": "image",
         "src": "/images/case-studies/the-care-app/screens.jpg",
@@ -998,10 +1006,16 @@ const ALL_COMPANIES: PortfolioCompany[] = [
   },
   {
     slug: 'athletes-ocean',
-    hero: "/images/case-studies/athletes-ocean/loop.mp4",
+    inset: "/images/case-studies/athletes-ocean/loop.mp4",
     delivered: "Instructor bios and organic search build-out",
     disciplines: ["AI search", "Copywriting", "Analytics"],
     showcase: [
+      {
+        "kind": "image",
+        "src": "/images/case-studies/athletes-ocean/loop.mp4",
+        "alt": "Athlete instruction platform",
+        "ratio": "16/9"
+      },
       {
         "kind": "image",
         "src": "/images/case-studies/athletes-ocean/finals.jpg",
@@ -1093,10 +1107,16 @@ const ALL_COMPANIES: PortfolioCompany[] = [
   },
   {
     slug: 'heavytech',
-    hero: "/images/case-studies/heavytech/loop.mp4",
+    inset: "/images/case-studies/heavytech/loop.mp4",
     delivered: "3D website, market study, social plan",
     disciplines: ["Agentic engineering", "Branding", "Market research", "Marketing"],
     showcase: [
+      {
+        "kind": "image",
+        "src": "/images/case-studies/heavytech/loop.mp4",
+        "alt": "Off-highway machinery",
+        "ratio": "16/9"
+      },
       {
         "kind": "image",
         "src": "/images/case-studies/heavytech/arlo.jpg",
@@ -1228,10 +1248,16 @@ const ALL_COMPANIES: PortfolioCompany[] = [
   },
   {
     slug: 'launch-kids',
-    hero: "/images/case-studies/launch-kids/smith.mp4",
+    inset: "/images/case-studies/launch-kids/maze-quest.jpg",
     delivered: "Brand kit, ad library, paid tests",
     disciplines: ["Branding", "Marketing"],
     showcase: [
+      {
+        "kind": "image",
+        "src": "/images/case-studies/launch-kids/smith.mp4",
+        "alt": "Kids' AI coding platform",
+        "ratio": "16/9"
+      },
       {
         "kind": "image",
         "src": "/images/case-studies/launch-kids/maze-quest.jpg",
@@ -1302,7 +1328,7 @@ const ALL_COMPANIES: PortfolioCompany[] = [
     tile: '/images/builder-scholars/cohorts/fall-2026-cohort/launchkids.png',
     tileFocus: 45,
     tileAspect: 2.0,
-    name: 'launch.kids',
+    name: 'Launch.Kids',
     descriptor: "Kids' AI coding platform",
     url: 'https://launch.kids',
     engagements: [
@@ -1333,7 +1359,7 @@ const ALL_COMPANIES: PortfolioCompany[] = [
   },
   {
     slug: 'lifetime-fitness',
-    hero: "/images/case-studies/lifetime-fitness/leap.jpg",
+    inset: "/images/case-studies/lifetime-fitness/spa.jpg",
     delivered: "AI tools for club construction",
     disciplines: ["Agentic engineering", "Market research"],
     showcase: [
